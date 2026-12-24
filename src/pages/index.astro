@@ -19,21 +19,85 @@ const shop = {
   name: 'おでん鎌康 本店',
   number: '090-3231-6741',
   telephone: 'tel:09032316741',
-  address: '神奈川県鎌倉市西鎌倉1丁目2-2',
+  region: '神奈川県',
+  locality: '鎌倉市',
+  street: '西鎌倉1丁目2-2',
   postalCode: '248-0035',
   access: '西鎌倉駅から徒歩5分',
   line: 'https://line.me/R/ti/p/@229dnjlw',
   official: 'https://kamayasu39.favy.jp/',
   menu: 'https://kamayasu39.favy.jp/menus',
   hours: [
-    { day: '金曜日', time: '18:00～22:30' },
-    { day: '土・日曜日', time: '17:00～22:30' },
-    { day: '月・火・水・木曜日', time: '定休日' },
+    { label: '金曜日', days: ['Friday'], opens: '18:00', closes: '22:30' },
+    { label: '土・日曜日', days: ['Saturday', 'Sunday'], opens: '17:00', closes: '22:30' },
+  ],
+  closed: '月・火・水・木曜日',
+};
+
+const address = `${shop.region}${shop.locality}${shop.street}`;
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${address}`)}`;
+const canonical = new URL('/', Astro.site);
+const title = `${shop.name}｜鎌倉・西鎌倉駅徒歩5分のおでん屋`;
+const description = `${shop.access}、${shop.name}。金・土・日の夜に営業。おでんは一品60円から。お品書き、営業時間、アクセス、しゃぶしゃぶの事前予約をご案内します。`;
+const shopId = new URL('#restaurant', canonical).href;
+const siteId = new URL('#website', canonical).href;
+const photoAlt = 'おでん鎌康 本店のおでん鍋';
+const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
+const shareSize = { width: 880, height: 462 };
+const shareImage = await getImage({ src: odenPot, ...shareSize, format: 'jpeg', fit: 'cover' });
+const shareImageUrl = new URL(shareImage.src, canonical).href;
+const restaurantImages = await Promise.all(
+  [
+    { width: 896, height: 504 },
+    { width: 800, height: 600 },
+    { width: 640, height: 640 },
+  ].map(async (size) => {
+    const image = await getImage({ src: odenPot, ...size, format: 'webp', fit: 'cover' });
+    return new URL(image.src, canonical).href;
+  }),
+);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      url: canonical.href,
+      name: shop.name,
+      inLanguage: 'ja',
+      publisher: { '@id': shopId },
+    },
+    {
+      '@type': 'Restaurant',
+      '@id': shopId,
+      name: shop.name,
+      description,
+      url: canonical.href,
+      image: restaurantImages,
+      servesCuisine: '和食・おでん',
+      telephone: `+81${shop.number.slice(1)}`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: shop.street,
+        addressLocality: shop.locality,
+        addressRegion: shop.region,
+        postalCode: shop.postalCode,
+        addressCountry: 'JP',
+      },
+      openingHoursSpecification: shop.hours.map(({ days, opens, closes }) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: days.map((day) => `https://schema.org/${day}`),
+        opens,
+        closes,
+      })),
+      menu: new URL('#menu', canonical).href,
+      hasMap: mapUrl,
+      sameAs: [shop.official],
+    },
   ],
 };
 
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.address}`)}`;
-const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
 const nav = [
   { href: '#about', label: '当店について' },
   { href: '#menu', label: '人気メニュー' },
@@ -75,9 +139,27 @@ const dishes = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="西鎌倉駅から徒歩5分のおでん鎌康 本店。金・土・日営業。おでんや一品料理、事前予約のしゃぶしゃぶをご案内します。" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/png" sizes="64x64" href={favicon.src} />
-    <title>おでん鎌康 本店｜西鎌倉、週末のおでん屋</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content={shop.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(shareSize.width)} />
+    <meta property="og:image:height" content={String(shareSize.height)} />
+    <meta property="og:image:alt" content={photoAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    <meta name="twitter:image:alt" content={photoAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>
@@ -194,7 +276,7 @@ const dishes = [
             <dl class="shop-details">
               <div>
                 <dt>住所</dt>
-                <dd>〒{shop.postalCode}<br />{shop.address}</dd>
+                <dd>〒{shop.postalCode}<br />{address}</dd>
               </div>
               <div>
                 <dt>電話</dt>
@@ -204,7 +286,10 @@ const dishes = [
             <table class="hours">
               <caption>営業時間</caption>
               <tbody>
-                {shop.hours.map(({ day, time }) => <tr><th scope="row">{day}</th><td>{time}</td></tr>)}
+                {shop.hours.map(({ label, opens, closes }) => (
+                  <tr><th scope="row">{label}</th><td>{opens}～{closes}</td></tr>
+                ))}
+                <tr><th scope="row">{shop.closed}</th><td>定休日</td></tr>
               </tbody>
             </table>
           </div>
@@ -217,7 +302,7 @@ const dishes = [
           <div class="access-copy">
             <SectionHeading id="access-heading" title="アクセス" />
             <p class="access-station">{shop.access}</p>
-            <p>〒{shop.postalCode}<br />{shop.address}</p>
+            <p>〒{shop.postalCode}<br />{address}</p>
             <p>店先の「おでん」の提灯が目印です。</p>
             <a class="button" href={mapUrl}>Google マップで開く</a>
           </div>
