@@ -1,16 +1,258 @@
 ---
----
+import { getImage, Image } from 'astro:assets';
+import SectionHeading from '../components/SectionHeading.astro';
+import ShopBrand from '../components/ShopBrand.astro';
+import { additionalMenu } from '../data/menu';
+import logo from '../assets/generated/kamayasu-logo.png';
+import odenPot from '../assets/スクリーンショット 2026-12-24 121942.png';
+import counter from '../assets/スクリーンショット 2026-12-24 121539.png';
+import seating from '../assets/スクリーンショット 2026-12-24 121523.png';
+import exterior from '../assets/スクリーンショット 2026-12-24 121442.png';
+import servedOden from '../assets/generated/oden.png';
+import shabu from '../assets/generated/shabu.png';
+import ajillo from '../assets/generated/ajillo.png';
+import atsuage from '../assets/generated/atsuage.png';
+import potato from '../assets/generated/potato.png';
+import '../styles/global.css';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+const shop = {
+  name: 'おでん鎌康 本店',
+  number: '090-3231-6741',
+  telephone: 'tel:09032316741',
+  address: '神奈川県鎌倉市西鎌倉1丁目2-2',
+  postalCode: '248-0035',
+  access: '西鎌倉駅から徒歩5分',
+  line: 'https://line.me/R/ti/p/@229dnjlw',
+  official: 'https://kamayasu39.favy.jp/',
+  menu: 'https://kamayasu39.favy.jp/menus',
+  hours: [
+    { day: '金曜日', time: '18:00～22:30' },
+    { day: '土・日曜日', time: '17:00～22:30' },
+    { day: '月・火・水・木曜日', time: '定休日' },
+  ],
+};
+
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.address}`)}`;
+const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
+const nav = [
+  { href: '#about', label: '当店について' },
+  { href: '#menu', label: '人気メニュー' },
+  { href: '#info', label: '店舗情報' },
+  { href: '#access', label: 'アクセス' },
+];
+
+const dishes = [
+  {
+    name: 'おでん屋なのにしゃぶしゃぶ',
+    price: '900円',
+    image: shabu,
+    alt: '卓上のしゃぶしゃぶ鍋と薄切りの肉',
+    reservation: true,
+  },
+  {
+    name: 'おでん屋なのにアヒージョ',
+    price: '小600円 ／ 大1,000円',
+    image: ajillo,
+    alt: '小鍋に入ったえびとブロッコリーのアヒージョ',
+  },
+  {
+    name: '厚揚げのキムチーズ焼き',
+    price: '500円',
+    image: atsuage,
+    alt: 'キムチとチーズをのせた厚揚げ',
+  },
+  {
+    name: '北海道ポテトチーズもち',
+    price: '480円',
+    image: potato,
+    alt: '焼き色の付いたポテトチーズもち',
+    label: '女子に人気',
+  },
+];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="西鎌倉駅から徒歩5分のおでん鎌康 本店。金・土・日営業。おでんや一品料理、事前予約のしゃぶしゃぶをご案内します。" />
+    <link rel="icon" type="image/png" sizes="64x64" href={favicon.src} />
+    <title>おでん鎌康 本店｜西鎌倉、週末のおでん屋</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <ShopBrand loading="eager" />
+        <nav class="desktop-nav" aria-label="メインナビゲーション">
+          {nav.map(({ href, label }) => <a href={href}>{label}</a>)}
+          <a class="button button--header" href="#contact">お問い合わせ</a>
+        </nav>
+        <details class="mobile-nav">
+          <summary>
+            <span class="mobile-nav-icon" aria-hidden="true"></span>
+            メニュー
+          </summary>
+          <nav aria-label="モバイルナビゲーション">
+            {nav.map(({ href, label }) => <a href={href}>{label}</a>)}
+            <a href="#contact">お問い合わせ</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-heading">
+        <Image class="hero-image" src={odenPot} alt="鎌康のカウンターに並ぶおでん鍋" widths={[640, 960, 1280, 1600]} sizes="100vw" format="webp" priority />
+        <div class="hero-content">
+          <p class="hero-copy" data-hero-motion>西鎌倉、<br />週末のおでん屋。</p>
+          <div class="hero-details" data-hero-motion>
+            <h1 id="hero-heading"><span>おでん</span> 鎌康 <small>本店</small></h1>
+            <p>{shop.access}<span aria-hidden="true">｜</span>金・土・日営業</p>
+            <a href="#menu" class="button button--hero">お品書きへ</a>
+          </div>
+        </div>
+        <div class="hero-bottom" aria-hidden="true"><span></span></div>
+      </section>
+
+      <section class="section about" id="about" aria-labelledby="about-heading">
+        <div class="container about-grid">
+          <div class="about-copy">
+            <SectionHeading id="about-heading" title="当店について" />
+            <p class="intro">西鎌倉駅から歩いて5分。<br />金・土・日の夜に暖簾を出す<br class="about-break" />おでん屋です。</p>
+            <p>おでんは一品60円から。アヒージョや厚揚げのキムチーズ焼きなど、おでん以外の一品料理もご用意しています。</p>
+          </div>
+          <div class="about-photos" data-reveal>
+            <Image class="about-interior" src={seating} alt="おでん鎌康の木のテーブル席" widths={[420, 640, 900]} sizes="(max-width: 700px) 72vw, 450px" format="webp" />
+            <figure class="about-oden">
+              <Image src={servedOden} alt="大根や玉子を器に盛ったおでん" widths={[320, 480, 640]} sizes="(max-width: 700px) 45vw, 280px" format="webp" />
+              <figcaption>盛り付けイメージ</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section menu" id="menu" aria-labelledby="menu-heading">
+        <div class="container">
+          <SectionHeading id="menu-heading" title="人気メニュー" accent="お品書き" />
+          <article class="signature">
+            <Image src={odenPot} alt="仕切りごとにおでんの具材が並ぶ実際のおでん鍋" widths={[520, 800, 1100]} sizes="(max-width: 700px) 92vw, 620px" format="webp" data-reveal />
+            <div class="signature-copy">
+              <p class="signature-label">鎌康の看板メニュー</p>
+              <h3>おでん</h3>
+              <p class="price">60円～250円</p>
+              <p>お好きな具を一品から。</p>
+            </div>
+          </article>
+
+          <div class="dishes">
+            {dishes.map((dish) => (
+              <article class="dish">
+                <figure class="dish-figure" data-dish-reveal>
+                  <Image src={dish.image} alt={dish.alt} widths={[430, 640, 850]} sizes="(max-width: 700px) 92vw, 520px" format="webp" />
+                  <figcaption>盛り付けイメージ</figcaption>
+                </figure>
+                <div class="dish-copy">
+                  {dish.reservation && <span class="menu-note menu-note--reservation">事前予約制</span>}
+                  {dish.label && <span class="menu-note">{dish.label}</span>}
+                  <div class="dish-heading">
+                    <h3>{dish.name}</h3>
+                    <p class="price">{dish.price}</p>
+                  </div>
+                  {dish.reservation && (
+                    <p class="reservation-text">新鮮なお肉をご用意するため、<a href={shop.telephone}>お電話で事前にご予約</a>ください。</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="more-menu" aria-labelledby="more-menu-heading">
+            <h3 id="more-menu-heading">その他のメニュー</h3>
+            <div class="more-grid">
+              {additionalMenu.map(({ title, items }) => (
+                <div class="menu-category">
+                  <h4>{title}</h4>
+                  <dl>
+                    {items.map(({ name, price }) => (
+                      <div class="menu-row"><dt>{name}</dt><dd>{price}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <a class="button button--outline" href={shop.menu}>既存HPのメニューを見る</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section information" id="info" aria-labelledby="info-heading">
+        <div class="container information-grid">
+          <div>
+            <SectionHeading id="info-heading" title="店舗情報" />
+            <p class="shop-name">{shop.name}</p>
+            <dl class="shop-details">
+              <div>
+                <dt>住所</dt>
+                <dd>〒{shop.postalCode}<br />{shop.address}</dd>
+              </div>
+              <div>
+                <dt>電話</dt>
+                <dd><a href={shop.telephone}>{shop.number}</a></dd>
+              </div>
+            </dl>
+            <table class="hours">
+              <caption>営業時間</caption>
+              <tbody>
+                {shop.hours.map(({ day, time }) => <tr><th scope="row">{day}</th><td>{time}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <Image class="counter-photo" src={counter} alt="おでん鎌康のカウンター側から見た店内" widths={[440, 660, 880]} sizes="(max-width: 700px) 92vw, 500px" format="webp" data-reveal />
+        </div>
+      </section>
+
+      <section class="section access" id="access" aria-labelledby="access-heading">
+        <div class="container access-grid">
+          <div class="access-copy">
+            <SectionHeading id="access-heading" title="アクセス" />
+            <p class="access-station">{shop.access}</p>
+            <p>〒{shop.postalCode}<br />{shop.address}</p>
+            <p>店先の「おでん」の提灯が目印です。</p>
+            <a class="button" href={mapUrl}>Google マップで開く</a>
+          </div>
+          <Image class="exterior-photo" src={exterior} alt="おでんと書かれた提灯がある鎌康の入口" widths={[480, 720, 1000]} sizes="(max-width: 700px) 92vw, 660px" format="webp" data-reveal />
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-heading">
+        <div class="container contact-inner">
+          <SectionHeading id="contact-heading" title="お問い合わせ" />
+          <p>しゃぶしゃぶの事前予約はお電話で承ります。</p>
+          <div class="contact-links">
+            <a class="button button--telephone" href={shop.telephone}>
+              <span>電話で問い合わせる</span>
+              <strong>{shop.number}</strong>
+            </a>
+            <a class="button button--line" href={shop.line}>LINEを見る</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <ShopBrand />
+        <nav aria-label="フッターナビゲーション">
+          {nav.map(({ href, label }) => <a href={href}>{label}</a>)}
+          <a href="#contact">お問い合わせ</a>
+          <a href={shop.official}>既存HP</a>
+        </nav>
+        <small>© おでん鎌康 本店</small>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
 </html>

@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/generated/kamayasu-logo.png';
+
+interface Props {
+  loading?: 'eager' | 'lazy';
+}
+
+const { loading = 'lazy' } = Astro.props;
+---
+
+<a class="brand" href="#top" aria-label="おでん鎌康 本店 トップ">
+  <Image class="brand-logo" src={logo} alt="" width={120} height={120} format="webp" loading={loading} />
+  <span class="brand-wordmark">
+    <span class="brand-type">おでん</span>
+    <span class="brand-store">
+      <span class="brand-name">鎌康</span>
+      <span class="brand-branch">本店</span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: clamp(.65rem, 1.15vw, .9rem);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .brand-logo {
+    width: clamp(2.7rem, 4.4vw, 3.35rem);
+    height: auto;
+    filter: drop-shadow(0 2px 4px #21150d38);
+  }
+
+  .brand-wordmark {
+    display: grid;
+    gap: .22rem;
+    font-family: var(--headline);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .brand-type {
+    font-size: clamp(.65rem, 1.05vw, .8rem);
+    letter-spacing: .23em;
+  }
+
+  .brand-store {
+    display: flex;
+    align-items: baseline;
+    gap: .4rem;
+  }
+
+  .brand-name {
+    font-size: clamp(1.4rem, 2.5vw, 2.06rem);
+    letter-spacing: .08em;
+  }
+
+  .brand-branch {
+    font-size: clamp(.63rem, 1.05vw, .76rem);
+    letter-spacing: .1em;
+  }
+</style>
